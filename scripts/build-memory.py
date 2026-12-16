@@ -37,6 +37,14 @@ def run(args, **kwargs):
     return subprocess.run(list(map(str, args)), check=True, **kwargs)
 
 
+def gradle_command(*tasks):
+    args = [PROJECT / "gradlew"]
+    if os.environ.get("GXDE_MEMORY_GRADLE_OFFLINE") == "1":
+        args.append("--offline")
+    args += ["--no-daemon", *tasks]
+    return args
+
+
 def gradle_environment(home, arch):
     env = dict(os.environ, JAVA_HOME=str(home))
     compiler = env.get("GXDE_MEMORY_PROTOC")
@@ -222,7 +230,7 @@ def package_runtime(home, stage, arch, cache, cc, cc_flags, force_jni):
     env = gradle_environment(home, arch)
     # Resolve the upstream JARs and generate Java first. On CPUs missing from
     # SQLite JDBC's JAR, its JNI must exist before any real database test runs.
-    run([PROJECT / "gradlew", "--no-daemon", "runtimeInput", "runtimeNotices"], cwd=PROJECT, env=env)
+    run(gradle_command("runtimeInput", "runtimeNotices"), cwd=PROJECT, env=env)
     inputs = PROJECT / "build/runtime/input"
     sqlite_jar = inputs / "sqlite-jdbc-3.50.3.0.jar"
     with zipfile.ZipFile(sqlite_jar) as jar:
@@ -233,7 +241,7 @@ def package_runtime(home, stage, arch, cache, cc, cc_flags, force_jni):
         archives = build_jni(home, sqlite_jar, library, cache, cc, cc_flags)
         validate_elf(library, arch)
         env["GXDE_MEMORY_SQLITE_JNI"] = str(library.parent)
-    run([PROJECT / "gradlew", "--no-daemon", "check"], cwd=PROJECT, env=env)
+    run(gradle_command("check"), cwd=PROJECT, env=env)
     run([home / "bin/jlink", "--add-modules", "java.base,java.compiler,java.sql,jdk.unsupported",
          "--strip-debug", "--no-header-files", "--no-man-pages", "--compress=2",
          "--output", stage / "lib/runtime"])
