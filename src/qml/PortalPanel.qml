@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
-import QtQuick.Controls.Gxde
+import org.deepin.dtk 1.0
 import QtQuick.Layouts
 
 /*
@@ -58,13 +58,6 @@ Window {
   onWidthChanged: Qt.callLater(updateBlur)
   onHeightChanged: Qt.callLater(updateBlur)
   onVisibleChanged: if (visible) Qt.callLater(updateBlur)
-
-  /* like the DTK2 original the panel is always dark, whatever the theme */
-  Binding {
-    target: GxdeTheme
-    property: "isDark"
-    value: true
-  }
 
   /* the original's flat translucent button (QPushButton style sheet) */
   component FlatButton: Rectangle {

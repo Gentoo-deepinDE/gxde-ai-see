@@ -3,11 +3,11 @@
 
 import QtQuick
 import QtCore
-import QtQuick.Controls.Gxde as GX
 import QtWebChannel
 import QtWebEngine
+import org.deepin.dtk 1.0 as D
 
-GX.GXMainWindow {
+D.ApplicationWindow {
     id: window
     required property var bridge
     required property var memoryManager
@@ -19,10 +19,59 @@ GX.GXMainWindow {
     minimumWidth: 760
     minimumHeight: 520
     title: qsTranslate("WebChatWindow", "小埃同学")
-    titlebar.backgroundTransparent: window.windowBackground.isSet
-    titlebar.iconName: Qt.application.name
-    titlebar.autoHideOnFullscreen: true
-    aboutDialog.description: qsTranslate("WebChatWindow", "GXDE 桌面的 AI 助手：传送门、内容工厂、待办与对话。")
+    flags: Qt.Window | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint | Qt.WindowTitleHint
+    D.DWindow.enabled: true
+    D.DWindow.windowRadius: 12
+    color: appearance.backdrop ? "transparent" : palette.window
+
+    header: D.TitleBar {
+        id: titleBar
+        icon.name: Qt.application.name
+        autoHideOnFullscreen: true
+        menu: D.Menu {
+            D.MenuItem {
+                text: qsTr("设置")
+                onTriggered: window.showSettings()
+            }
+            D.Menu {
+                title: qsTr("外观")
+                D.MenuItem {
+                    text: qsTr("跟随系统")
+                    checkable: true
+                    autoExclusive: true
+                    checked: preferences.scheme === "system"
+                    onTriggered: preferences.scheme = "system"
+                }
+                D.MenuItem {
+                    text: qsTr("浅色")
+                    checkable: true
+                    autoExclusive: true
+                    checked: preferences.scheme === "light"
+                    onTriggered: preferences.scheme = "light"
+                }
+                D.MenuItem {
+                    text: qsTr("深色")
+                    checkable: true
+                    autoExclusive: true
+                    checked: preferences.scheme === "dark"
+                    onTriggered: preferences.scheme = "dark"
+                }
+            }
+            D.MenuItem {
+                text: qsTranslate("WebChatWindow", "重启 GXDE AI Core")
+                onTriggered: window.bridge.restartCore()
+            }
+        }
+        aboutDialog: D.AboutDialog {
+            productIcon: Qt.application.name
+            productName: qsTranslate("main", "GXDE 小埃同学")
+            version: Qt.application.version
+            description: qsTranslate("WebChatWindow", "GXDE 桌面的 AI 助手：传送门、内容工厂、待办与对话。")
+            license: "GPL-3.0-or-later"
+            websiteName: "github.com/GXDE-OS/gxde-ai-see"
+            websiteLink: "https://github.com/GXDE-OS/gxde-ai-see"
+        }
+    }
 
     // The tray reuses this window. Closing its native surface would detach
     // the compositor from the WebEngine page that stays alive in the background.
@@ -35,24 +84,17 @@ GX.GXMainWindow {
         id: preferences
         category: "ChatAppearance"
         property string scheme: "system"
-        onSchemeChanged: window.applyScheme()
-    }
-
-    function applyScheme() {
-        if (preferences.scheme === "system")
-            GX.GxdeTheme.followSystem = true
-        else
-            GX.GxdeTheme.isDark = preferences.scheme === "dark"
     }
 
     QtObject {
         id: appearance
-        readonly property bool dark: GX.GxdeTheme.isDark
-        readonly property bool backdrop: window.windowBackground.isSet
+        readonly property bool dark: preferences.scheme === "system"
+                                     ? D.DTK.themeType === D.ApplicationHelper.DarkType
+                                     : preferences.scheme === "dark"
+        readonly property bool backdrop: false
     }
 
     Component.onCompleted: {
-        applyScheme()
         channel.registerObject("appearance", appearance)
         channel.registerObject("chat", bridge)
         view.userScripts.insert(bootstrapScript)
@@ -131,7 +173,7 @@ GX.GXMainWindow {
 
     Component {
         id: workspaceDialog
-        GX.GXDialog {
+        AiDialog {
             id: prompt
             required property bool deleting
             required property string path
@@ -141,13 +183,13 @@ GX.GXMainWindow {
             title: deleting ? qsTr("删除工作区？") : qsTr("重命名工作区")
             closeButtonVisible: true
             frameWidth: Math.min(460, Screen.desktopAvailableWidth - 48)
-            readonly property int actionButton: deleting ? GX.Dialog.Discard : GX.Dialog.Ok
-            standardButtons: GX.Dialog.Cancel | actionButton
+            readonly property int actionButton: deleting ? AiDialog.Discard : AiDialog.Ok
+            standardButtons: AiDialog.Cancel | actionButton
             onClicked: button => {
-                if (deleting && button === standardButton(GX.Dialog.Discard)) accept()
+                if (deleting && button === standardButton(AiDialog.Discard)) accept()
             }
             onOpened: {
-                const cancel = standardButton(GX.Dialog.Cancel)
+                const cancel = standardButton(AiDialog.Cancel)
                 const ok = standardButton(actionButton)
                 cancel.text = qsTr("取消")
                 ok.text = deleting ? qsTr("确认删除") : qsTr("重命名")
@@ -156,7 +198,7 @@ GX.GXMainWindow {
                 else { field.forceActiveFocus(); field.selectAll() }
             }
             onClosed: destroy()
-            GX.Label {
+            D.Label {
                 width: parent.width
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
@@ -164,14 +206,14 @@ GX.GXMainWindow {
                     ? qsTr("删除「%1」将永久删除该工作区内的全部 %2 个会话，无法撤销。磁盘上的文件夹和文件会保留。").arg(prompt.name).arg(prompt.count)
                     : qsTr("工作区名称")
             }
-            GX.TextField {
+            D.TextField {
                 id: field
                 width: parent.width
                 visible: !prompt.deleting
                 text: prompt.name
                 onAccepted: if (prompt.answer) prompt.accept()
             }
-            GX.Label {
+            D.Label {
                 width: parent.width
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
@@ -182,7 +224,7 @@ GX.GXMainWindow {
 
     Component {
         id: historyDialog
-        GX.GXDialog {
+        AiDialog {
             id: historyPrompt
             required property bool code
             required property int count
@@ -190,67 +232,32 @@ GX.GXMainWindow {
             title: qsTr("回退会话历史？")
             closeButtonVisible: true
             frameWidth: Math.min(480, Screen.desktopAvailableWidth - 48)
-            standardButtons: GX.Dialog.Cancel | GX.Dialog.Ok
+            standardButtons: AiDialog.Cancel | AiDialog.Ok
             onOpened: {
-                standardButton(GX.Dialog.Cancel).text = qsTr("取消")
-                standardButton(GX.Dialog.Ok).text = qsTr("确认回退")
-                standardButton(GX.Dialog.Cancel).forceActiveFocus()
+                standardButton(AiDialog.Cancel).text = qsTr("取消")
+                standardButton(AiDialog.Ok).text = qsTr("确认回退")
+                standardButton(AiDialog.Cancel).forceActiveFocus()
             }
             onClosed: destroy()
-            GX.Label {
+            D.Label {
                 width: parent.width
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 text: qsTr("将移除此处开始的 %1 条消息。回退后可以编辑并重新发送。").arg(historyPrompt.count)
             }
-            GX.CheckBox {
+            D.CheckBox {
                 id: revertFiles
                 visible: historyPrompt.code
                 checked: true
                 text: qsTr("同时回滚文件改动")
             }
-            GX.Label {
+            D.Label {
                 width: parent.width
                 visible: historyPrompt.code
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 text: qsTr("仅撤销已记录的工作区文件改动；冲突时保留文件和历史。忽略文件、工作区外文件、后台进程及外部服务不在回滚范围内。")
             }
-        }
-    }
-
-    titlebar.menu: GX.Menu {
-        GX.MenuItem {
-            text: qsTr("设置")
-            onTriggered: window.showSettings()
-        }
-        GX.Menu {
-            title: qsTr("外观")
-            GX.MenuItem {
-                text: qsTr("跟随系统")
-                checkable: true
-                autoExclusive: true
-                checked: preferences.scheme === "system"
-                onTriggered: preferences.scheme = "system"
-            }
-            GX.MenuItem {
-                text: qsTr("浅色")
-                checkable: true
-                autoExclusive: true
-                checked: preferences.scheme === "light"
-                onTriggered: preferences.scheme = "light"
-            }
-            GX.MenuItem {
-                text: qsTr("深色")
-                checkable: true
-                autoExclusive: true
-                checked: preferences.scheme === "dark"
-                onTriggered: preferences.scheme = "dark"
-            }
-        }
-        GX.MenuItem {
-            text: qsTranslate("WebChatWindow", "重启 GXDE AI Core")
-            onTriggered: window.bridge.restartCore()
         }
     }
 
@@ -261,7 +268,7 @@ GX.GXMainWindow {
         objectName: "chatWebView"
         anchors.fill: parent
         visible: window.visible && window.visibility !== Window.Minimized
-        backgroundColor: appearance.backdrop ? "transparent" : GX.GxdePalette.window
+        backgroundColor: appearance.backdrop ? "transparent" : window.palette.window
         focus: window.activePanel === "chat"
         webChannel: channel
         settings.javascriptCanAccessClipboard: true

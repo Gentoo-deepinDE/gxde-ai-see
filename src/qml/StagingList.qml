@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls.Gxde
+import org.deepin.dtk 1.0
 
 /* 暂存区: drop to keep, drag an entry out to use it (pinned ones stay). */
 Item {

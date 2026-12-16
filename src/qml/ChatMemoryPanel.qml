@@ -3,7 +3,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls.Gxde as GX
+import org.deepin.dtk 1.0 as D
 
 FocusScope {
     id: root
@@ -82,12 +82,12 @@ FocusScope {
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
         spacing: 14
-        GX.Label { text: qsTr("记忆管理器"); font.pixelSize: 18; font.bold: true }
+        D.Label { text: qsTr("记忆管理器"); font.pixelSize: 18; font.bold: true }
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
             enabled: !root.busy
-            GX.ComboBox {
+            D.ComboBox {
                 objectName: "memoryScope"
                 currentIndex: root.workspace === "" ? 0 : root.workspaces.findIndex(item => item.dir === root.workspace) + 1
                 Layout.fillWidth: true
@@ -98,23 +98,23 @@ FocusScope {
                     root.reload()
                 }
             }
-            GX.Button { text: qsTr("刷新"); onClicked: root.refresh() }
-            GX.Button { text: qsTr("新增记忆"); objectName: "addMemory"; onClicked: root.edit(null) }
+            D.Button { text: qsTr("刷新"); onClicked: root.refresh() }
+            D.Button { text: qsTr("新增记忆"); objectName: "addMemory"; onClicked: root.edit(null) }
         }
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
             enabled: !root.busy
-            GX.TextField {
+            D.TextField {
                 id: query
                 objectName: "memorySearch"
                 Layout.fillWidth: true
                 placeholderText: qsTr("搜索记忆")
                 onAccepted: root.reload()
             }
-            GX.Button { text: qsTr("搜索"); onClicked: root.reload() }
+            D.Button { text: qsTr("搜索"); onClicked: root.reload() }
         }
-        GX.Label {
+        D.Label {
             Layout.fillWidth: true
             text: root.errorText
             textFormat: Text.PlainText
@@ -132,19 +132,19 @@ FocusScope {
                 spacing: 12
                 model: root.records
                 enabled: !root.busy
-                GX.ScrollBar.vertical: GX.ScrollBar {}
+                D.ScrollBar.vertical: D.ScrollBar {}
                 delegate: Rectangle {
                     id: row
                     required property var modelData
                     width: list.width - 10
                     height: card.implicitHeight + 28
                     radius: 10
-                    color: GX.GxdeTheme.isDark ? "#16ffffff" : "#09000000"
+                    color: D.DTK.themeType === D.ApplicationHelper.DarkType ? "#16ffffff" : "#09000000"
                     ColumnLayout {
                         id: card
                         anchors {left: parent.left; right: parent.right; top: parent.top; margins: 14}
                         spacing: 10
-                        GX.Label {
+                        D.Label {
                             Layout.fillWidth: true
                             text: row.modelData.content
                             textFormat: Text.PlainText
@@ -154,15 +154,15 @@ FocusScope {
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            GX.Label {
+                            D.Label {
                                 Layout.fillWidth: true
                                 text: "#" + row.modelData.id + " · " + row.modelData.created_by + " · " + root.displayTime(row.modelData.creation_time)
                                 textFormat: Text.PlainText
                                 opacity: 0.65
                                 elide: Text.ElideMiddle
                             }
-                            GX.Button { text: qsTr("编辑"); onClicked: root.edit(row.modelData) }
-                            GX.Button {
+                            D.Button { text: qsTr("编辑"); onClicked: root.edit(row.modelData) }
+                            D.Button {
                                 text: qsTr("删除")
                                 objectName: "deleteMemory-" + row.modelData.id
                                 onClicked: root.confirmDelete(row.modelData)
@@ -171,23 +171,23 @@ FocusScope {
                     }
                 }
             }
-            GX.Label {
+            D.Label {
                 anchors.centerIn: parent
                 text: query.text.trim() ? qsTr("未找到匹配的记忆") : qsTr("暂无记忆")
                 visible: !root.busy && root.records.length === 0 && root.errorText === ""
                 opacity: 0.6
             }
-            GX.BusyIndicator { anchors.centerIn: parent; running: root.busy; visible: running }
+            D.BusyIndicator { anchors.centerIn: parent; running: root.busy; visible: running }
         }
     }
     Component {
         id: editorComponent
-        GX.GXDialog {
+        AiDialog {
             id: editor
             required property var record
             title: record ? qsTr("编辑记忆") : qsTr("新增记忆")
             frameWidth: Math.min(540, Screen.desktopAvailableWidth - 96)
-            standardButtons: GX.Dialog.NoButton
+            standardButtons: AiDialog.NoButton
             closeButtonVisible: !root.busy
             closeOnEscape: !root.busy
             property string failure: ""
@@ -207,8 +207,8 @@ FocusScope {
                     clip: true
                     contentWidth: width
                     contentHeight: body.height
-                    GX.ScrollBar.vertical: GX.ScrollBar {}
-                    GX.TextArea {
+                    D.ScrollBar.vertical: D.ScrollBar {}
+                    D.TextArea {
                         id: body
                         objectName: "memoryContent"
                         width: viewport.width
@@ -229,8 +229,8 @@ FocusScope {
                 RowLayout {
                     Layout.alignment: Qt.AlignRight
                     spacing: 10
-                    GX.Button { text: qsTr("取消"); enabled: !root.busy; onClicked: editor.close() }
-                    GX.Button {
+                    D.Button { text: qsTr("取消"); enabled: !root.busy; onClicked: editor.close() }
+                    D.Button {
                         text: qsTr("保存")
                         objectName: "saveMemory"
                         highlighted: true
@@ -249,28 +249,28 @@ FocusScope {
                         }
                     }
                 }
-                GX.Label {Layout.fillWidth: true; text: editor.failure; textFormat: Text.PlainText; wrapMode: Text.Wrap; visible: text !== ""}
+                D.Label {Layout.fillWidth: true; text: editor.failure; textFormat: Text.PlainText; wrapMode: Text.Wrap; visible: text !== ""}
             }
         }
     }
     Component {
         id: deleteComponent
-        GX.GXDialog {
+        AiDialog {
             id: deletePrompt
             required property var record
             objectName: "memoryDeleteDialog"
             title: qsTr("删除这条记忆？")
             text: qsTr("删除后无法恢复。")
             frameWidth: 400
-            standardButtons: GX.Dialog.Cancel | GX.Dialog.Discard
+            standardButtons: AiDialog.Cancel | AiDialog.Discard
             closeButtonVisible: true
             onOpened: {
-                deletePrompt.standardButton(GX.Dialog.Cancel).text = qsTr("取消")
-                deletePrompt.standardButton(GX.Dialog.Discard).text = qsTr("删除")
-                deletePrompt.standardButton(GX.Dialog.Discard).objectName = "confirmDeleteMemory"
+                deletePrompt.standardButton(AiDialog.Cancel).text = qsTr("取消")
+                deletePrompt.standardButton(AiDialog.Discard).text = qsTr("删除")
+                deletePrompt.standardButton(AiDialog.Discard).objectName = "confirmDeleteMemory"
             }
             onClicked: button => {
-                if (button !== deletePrompt.standardButton(GX.Dialog.Discard)) return
+                if (button !== deletePrompt.standardButton(AiDialog.Discard)) return
                 root.removeRecord(deletePrompt.record)
                 deletePrompt.close()
             }

@@ -3,7 +3,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls.Gxde as GX
+import org.deepin.dtk 1.0 as D
 
 FocusScope {
     id: root
@@ -47,7 +47,7 @@ FocusScope {
         spacing: 16
         LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
         LayoutMirroring.childrenInherit: true
-        GX.Label {
+        D.Label {
             text: qsTr("技能管理")
             font.pixelSize: 18
             font.bold: true

@@ -4,7 +4,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls.Gxde
+import org.deepin.dtk 1.0
 
 /*
  * The portal's window grid, left of the panel.  Every window is minimized
@@ -54,6 +54,7 @@ Item {
     height: grid.headerHeight - 6
     verticalAlignment: Text.AlignVCenter
     text: qsTr("拖到窗口上停留片刻，切换到该窗口")
+    color: "white"
     font.pixelSize: 12
     opacity: 0.6
   }
@@ -149,6 +150,7 @@ Item {
         elide: Text.ElideRight
         maximumLineCount: 2
         wrapMode: Text.Wrap
+        color: "white"
         font.pixelSize: 11
       }
     }

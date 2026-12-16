@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls.Gxde as GX
+import org.deepin.dtk 1.0 as D
 
-GX.GXAbstractDialog {
+AiAbstractDialog {
     id: editor
     required property var owner
     required property var original
@@ -146,7 +146,7 @@ GX.GXAbstractDialog {
         })
     }
 
-    GX.GXDialog {
+    AiDialog {
         id: priceDialog
         objectName: "modelPricingDialog"
         property string modelId: ""
@@ -166,7 +166,7 @@ GX.GXAbstractDialog {
         frameWidth: Math.min(460, Screen.desktopAvailableWidth - 48)
         title: qsTr("模型计费价格")
         text: modelId
-        standardButtons: GX.Dialog.Cancel | GX.Dialog.Save
+        standardButtons: AiDialog.Cancel | AiDialog.Save
         closeButtonVisible: true
         function showFor(id) {
             modelId = id
@@ -180,9 +180,9 @@ GX.GXAbstractDialog {
             open()
         }
         onOpened: {
-            standardButton(GX.Dialog.Cancel).text = qsTr("取消")
-            standardButton(GX.Dialog.Save).text = qsTr("保存")
-            standardButton(GX.Dialog.Save).enabled = Qt.binding(() => priceDialog.valid)
+            standardButton(AiDialog.Cancel).text = qsTr("取消")
+            standardButton(AiDialog.Save).text = qsTr("保存")
+            standardButton(AiDialog.Save).enabled = Qt.binding(() => priceDialog.valid)
         }
         onAccepted: {
             const price = {currency: String(draft.currency).trim().toUpperCase(),
@@ -196,22 +196,22 @@ GX.GXAbstractDialog {
         ColumnLayout {
             width: parent.width
             spacing: 10
-            GX.Label {
+            D.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
                 text: String(editor.metadata.find(model => model.id === priceDialog.modelId)?.priceDescription || "")
                 visible: text.length > 0
             }
-            GX.Label {
+            D.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: qsTr("单价以每百万 tokens 计。缓存价格留空时使用输入单价；上游报告的费用优先。")
             }
             RowLayout {
                 Layout.fillWidth: true
-                GX.Label { Layout.preferredWidth: 150; text: qsTr("币种"); wrapMode: Text.Wrap }
-                GX.ComboBox {
+                D.Label { Layout.preferredWidth: 150; text: qsTr("币种"); wrapMode: Text.Wrap }
+                D.ComboBox {
                     id: currencyBox
                     Layout.fillWidth: true
                     Layout.minimumHeight: 32
@@ -224,7 +224,7 @@ GX.GXAbstractDialog {
                         currencyCustom.text = ""
                     }
                 }
-                GX.TextField {
+                D.TextField {
                     id: currencyCustom
                     Layout.preferredWidth: 92
                     Layout.minimumHeight: 32
@@ -247,8 +247,8 @@ GX.GXAbstractDialog {
                 delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    GX.Label { Layout.preferredWidth: 150; text: modelData.label; wrapMode: Text.Wrap }
-                    GX.TextField {
+                    D.Label { Layout.preferredWidth: 150; text: modelData.label; wrapMode: Text.Wrap }
+                    D.TextField {
                         Layout.fillWidth: true
                         Layout.minimumHeight: 32
                         text: priceDialog.draft[modelData.key] || ""
@@ -261,7 +261,7 @@ GX.GXAbstractDialog {
                     }
                 }
             }
-            GX.Button {
+            D.Button {
                 text: qsTr("恢复自动计费")
                 onClicked: {
                     const next = Object.assign(Object.create(null), editor.prices)
@@ -277,7 +277,6 @@ GX.GXAbstractDialog {
         anchors.fill: parent
         anchors.margins: 18
         spacing: 8
-        GX.Label { text: editor.title; font.bold: true }
         Flickable {
             id: scroll
             Layout.fillWidth: true
@@ -288,38 +287,38 @@ GX.GXAbstractDialog {
             ColumnLayout {
                 id: fields
                 width: scroll.width - 8
-                GX.Label { text: qsTr("服务商") }
-                GX.ComboBox {
+                D.Label { text: qsTr("服务商") }
+                D.ComboBox {
                     id: providerBox; Layout.fillWidth: true
                     model: editor.providers.map(p => p.label)
                     onActivated: editor.choosePreset()
                 }
-                GX.Label { text: qsTr("区域端点"); visible: editor.endpoints.length > 1 }
-                GX.ComboBox {
+                D.Label { text: qsTr("区域端点"); visible: editor.endpoints.length > 1 }
+                D.ComboBox {
                     Layout.fillWidth: true; visible: editor.endpoints.length > 1
                     model: editor.endpoints.map(e => e.label || e.url)
                     currentIndex: editor.endpoints.findIndex(e => e.url === urlField.text)
                     onActivated: index => urlField.text = editor.endpoints[index].url
                 }
-                GX.Label { text: qsTr("协议") }
-                GX.ComboBox { id: protocol; model: editor.protocols; enabled: editor.preset?.id === "custom" }
-                GX.Label { text: qsTr("接口地址") }
-                GX.TextField { id: urlField; Layout.fillWidth: true; placeholderText: "https://api.example.com/v1" }
-                GX.Label { text: qsTr("账号名称") }
-                GX.TextField { id: nameField; Layout.fillWidth: true }
-                GX.Label { text: "API Key" }
-                GX.TextField {
+                D.Label { text: qsTr("协议") }
+                D.ComboBox { id: protocol; model: editor.protocols; enabled: editor.preset?.id === "custom" }
+                D.Label { text: qsTr("接口地址") }
+                D.TextField { id: urlField; Layout.fillWidth: true; placeholderText: "https://api.example.com/v1" }
+                D.Label { text: qsTr("账号名称") }
+                D.TextField { id: nameField; Layout.fillWidth: true }
+                D.Label { text: "API Key" }
+                D.TextField {
                     id: keyField; Layout.fillWidth: true; echoMode: TextInput.Password
                     placeholderText: editor.original ? qsTr("留空保留已有密钥") : "API Key"
                 }
-                GX.Button {
+                D.Button {
                     readonly property string docs: editor.endpoints.find(e => e.url === urlField.text)?.documentationUrl || ""
                     visible: !!docs; text: qsTr("获取密钥说明"); onClicked: Qt.openUrlExternally(docs)
                 }
-                GX.Label { text: qsTr("模型列表") }
+                D.Label { text: qsTr("模型列表") }
                 RowLayout {
                     Layout.fillWidth: true
-                    GX.TextField {
+                    D.TextField {
                         id: manual
                         Layout.fillWidth: true
                         placeholderText: qsTr("手动添加模型 ID，多个用逗号分隔")
@@ -328,7 +327,7 @@ GX.GXAbstractDialog {
                             text = ""
                         }
                     }
-                    GX.Button {
+                    D.Button {
                         text: qsTr("添加")
                         enabled: !!manual.text.trim()
                         onClicked: {
@@ -336,13 +335,13 @@ GX.GXAbstractDialog {
                             manual.text = ""
                         }
                     }
-                    GX.Button {
+                    D.Button {
                         enabled: !editor.fetching
                         text: editor.fetching ? qsTr("读取中…") : qsTr("获取模型")
                         onClicked: editor.fetchModels()
                     }
                 }
-                GX.Label {
+                D.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     text: qsTr("勾选要加入账号的模型（共 %1 个）").arg(editor.catalog.length)
@@ -360,12 +359,12 @@ GX.GXAbstractDialog {
                         required property var modelData
                         width: modelList.width
                         spacing: 8
-                        GX.CheckBox {
+                        D.CheckBox {
                             text: modelData.id
                             checked: editor.selected.includes(modelData.id)
                             onToggled: editor.toggleModel(modelData.id, checked)
                         }
-                        GX.Label {
+                        D.Label {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignRight
                             opacity: 0.6
@@ -373,21 +372,21 @@ GX.GXAbstractDialog {
                         }
                     }
                 }
-                GX.Label { text: qsTr("默认模型") }
-                GX.ComboBox {
+                D.Label { text: qsTr("默认模型") }
+                D.ComboBox {
                     id: defaultModel; Layout.fillWidth: true; model: editor.ids
                     currentIndex: model.length ? Math.max(0, model.indexOf(editor.defaultId)) : -1
                     onActivated: index => editor.defaultId = model[index]
                 }
-                GX.Label { text: qsTr("上下文窗口（tokens）"); visible: editor.ids.length > 0 }
+                D.Label { text: qsTr("上下文窗口（tokens）"); visible: editor.ids.length > 0 }
                 RowLayout {
                     Layout.fillWidth: true; visible: editor.ids.length > 0
-                    GX.ComboBox {
+                    D.ComboBox {
                         Layout.fillWidth: true; model: editor.ids
                         currentIndex: model.indexOf(editor.target)
                         onActivated: index => editor.editingWindow = model[index]
                     }
-                    GX.TextField {
+                    D.TextField {
                         Layout.preferredWidth: 120
                         placeholderText: qsTr("Core 默认值")
                         inputMethodHints: Qt.ImhDigitsOnly
@@ -399,18 +398,18 @@ GX.GXAbstractDialog {
                         }
                     }
                 }
-                GX.Button {
+                D.Button {
                     text: qsTr("计费价格…")
                     enabled: editor.ids.length > 0
                     onClicked: priceDialog.showFor(editor.target)
                 }
             }
         }
-        GX.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: editor.problem; visible: !!text }
+        D.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; text: editor.problem; visible: !!text }
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            GX.Button { text: qsTr("取消"); onClicked: editor.close() }
-            GX.Button { text: qsTr("保存"); highlighted: true; enabled: !editor.owner.changingAccount; onClicked: editor.save() }
+            D.Button { text: qsTr("取消"); onClicked: editor.close() }
+            D.Button { text: qsTr("保存"); highlighted: true; enabled: !editor.owner.changingAccount; onClicked: editor.save() }
         }
     }
 }

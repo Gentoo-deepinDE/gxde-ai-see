@@ -38,7 +38,7 @@
 #include <QUrl>
 #include <QUuid>
 
-#include <bernese/window_effects.h>
+#include <DPlatformHandle>
 
 #ifdef GXDE_HAVE_LAYERSHELLQT
 #include <LayerShellQt/Window>
@@ -438,9 +438,19 @@ void PortalPanel::updateBlur()
     if (!m_window || !m_window->isVisible() || m_blurAreas.isEmpty()) {
         return;
     }
-    if (bernese::window_effects::IsBlurBehindSupported()) {
-        bernese::window_effects::SetBlurBehind(m_window, m_blurAreas, m_blurRadius);
+    QVector<Dtk::Gui::DPlatformHandle::WMBlurArea> areas;
+    areas.reserve(m_blurAreas.size());
+    for (const QRect &rect : m_blurAreas) {
+        Dtk::Gui::DPlatformHandle::WMBlurArea area;
+        area.x = rect.x();
+        area.y = rect.y();
+        area.width = rect.width();
+        area.height = rect.height();
+        area.xRadius = m_blurRadius;
+        area.yRaduis = m_blurRadius;
+        areas.append(area);
     }
+    Dtk::Gui::DPlatformHandle::setWindowBlurAreaByWM(m_window, areas);
 }
 
 void PortalPanel::saveWindowState()

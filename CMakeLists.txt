@@ -14,11 +14,10 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network DBus Svg Qml Quick QuickControls2 WebEngineQuick WebChannel)
 find_package(Qt6 OPTIONAL_COMPONENTS WaylandClient WaylandScannerTools)
-find_package(GxdeBerneseQt6 REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(XCB QUIET xcb)
 pkg_check_modules(XCB_XFIXES QUIET xcb-xfixes)
-pkg_check_modules(DTK2WIDGET REQUIRED dtk2widget)
+pkg_check_modules(DTK6WIDGET REQUIRED dtk6widget)
 pkg_check_modules(DTK6GUI REQUIRED dtk6gui)
 pkg_check_modules(ICU REQUIRED icu-i18n icu-uc)
 find_package(LayerShellQt QUIET)
@@ -111,9 +110,11 @@ add_custom_command(OUTPUT ${WEBUI_RCC_CPP}
     VERBATIM)
 target_sources(gxde-ai-see PRIVATE ${WEBUI_RCC_CPP})
 
-# The portal panel is Qt Quick, styled by GXTK7 (QtQuick.Controls.Gxde).
+# The portal panel and chat panels are Qt Quick, styled by DTK6 (org.deepin.dtk).
 qt_policy(SET QTP0001 NEW)
 set(GXDE_AI_SEE_QML_FILES
+    src/qml/AiAbstractDialog.qml
+    src/qml/AiDialog.qml
     src/qml/ChatMemoryPanel.qml
     src/qml/ChatSettingsWindow.qml
     src/qml/SkillSettings.qml
@@ -174,7 +175,7 @@ target_include_directories(gxde-ai-see PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
     ${CMAKE_CURRENT_SOURCE_DIR}/src/portal
     ${CMAKE_CURRENT_SOURCE_DIR}/src/staging
-    ${DTK2WIDGET_INCLUDE_DIRS}
+    ${DTK6WIDGET_INCLUDE_DIRS}
     ${DTK6GUI_INCLUDE_DIRS}
     ${ICU_INCLUDE_DIRS}
 )
@@ -191,14 +192,13 @@ target_link_libraries(gxde-ai-see PRIVATE
     Qt6::QuickControls2
     Qt6::WebEngineQuick
     Qt6::WebChannel
-    GxdeBernese::Qt6
-    ${DTK2WIDGET_LIBRARIES}
+    ${DTK6WIDGET_LIBRARIES}
     ${DTK6GUI_LIBRARIES}
     ${ICU_LIBRARIES}
 )
 
 target_link_directories(gxde-ai-see PRIVATE
-    ${DTK2WIDGET_LIBRARY_DIRS}
+    ${DTK6WIDGET_LIBRARY_DIRS}
     ${DTK6GUI_LIBRARY_DIRS}
 )
 

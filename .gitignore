@@ -46,3 +46,7 @@ arch/*
 # Memory management
 bin/memory_management/.idea/*
 bin/memory_management/build/*
+
+# node / web UI build
+node_modules/
+src/web_ui/node_modules/

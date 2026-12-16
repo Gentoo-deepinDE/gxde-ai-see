@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
-import QtQuick.Controls.Gxde
+import org.deepin.dtk 1.0
 
 /* Hover a drag here: the other windows get out of the way (see WindowGrid). */
 MimeDropArea {

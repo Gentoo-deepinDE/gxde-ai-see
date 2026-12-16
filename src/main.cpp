@@ -57,9 +57,9 @@ int main(int argc, char *argv[])
     app.setWindowIcon(appIcon);
     app.setQuitOnLastWindowClosed(false);
 
-    /* the portal panel is Qt Quick with the GXTK7 look; custom styles are
-     * named by their module URI */
-    QQuickStyle::setStyle(QStringLiteral("QtQuick.Controls.Gxde"));
+    /* The QML UI uses org.deepin.dtk directly; the Chameleon style keeps
+     * any plain Qt Quick Controls consistent with DTK. */
+    QQuickStyle::setStyle(QStringLiteral("Chameleon"));
     QQuickStyle::setFallbackStyle(QStringLiteral("Basic"));
 
     gxde::see::TranslationLoader translator(QStringLiteral(":/translations/translation.conf"),
