@@ -435,27 +435,9 @@ void PortalPanel::setBlurAreas(const QVariantList &areas, int radius)
 
 void PortalPanel::updateBlur()
 {
-    // The X11 WM blur mask for the resizing portal panel/overview causes
-    // display glitches; keep X11 crisp and translucent without compositor blur.
-    if (!isWayland()) {
-        return;
-    }
-    if (!m_window || !m_window->isVisible() || m_blurAreas.isEmpty()) {
-        return;
-    }
-    QVector<Dtk::Gui::DPlatformHandle::WMBlurArea> areas;
-    areas.reserve(m_blurAreas.size());
-    for (const QRect &rect : m_blurAreas) {
-        Dtk::Gui::DPlatformHandle::WMBlurArea area;
-        area.x = rect.x();
-        area.y = rect.y();
-        area.width = rect.width();
-        area.height = rect.height();
-        area.xRadius = m_blurRadius;
-        area.yRaduis = m_blurRadius;
-        areas.append(area);
-    }
-    Dtk::Gui::DPlatformHandle::setWindowBlurAreaByWM(m_window, areas);
+    // The WM blur mask for the resizing portal panel/overview causes display
+    // glitches on both X11 and Wayland/Treeland; keep the panel and exploded
+    // window overview crisp and translucent without compositor blur.
 }
 
 void PortalPanel::saveWindowState()
