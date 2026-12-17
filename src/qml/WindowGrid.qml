@@ -18,16 +18,17 @@ Item {
   property int dropMargin: 0
   property int maximumHeight: 800
 
-  readonly property int cellWidth: 116
-  readonly property int cellHeight: 108
-  readonly property int padding: 12
-  readonly property int headerHeight: 30
-  readonly property int columns: Math.max(1, Math.min(4, controller.session.count))
+  readonly property int cellWidth: 172
+  readonly property int cellHeight: 136
+  readonly property int padding: 14
+  readonly property int headerHeight: 32
+  readonly property int minimumWidth: 260
+  readonly property int columns: Math.max(1, Math.min(3, controller.session.count))
   readonly property int rows: Math.ceil(controller.session.count / columns)
   /* how long a tile has to be hovered before its window comes up */
   readonly property int dwell: 350
 
-  width: columns * cellWidth + padding * 2
+  width: Math.max(columns * cellWidth + padding * 2, minimumWidth)
   height: Math.min(maximumHeight, headerHeight + rows * cellHeight + padding * 2)
 
   Rectangle {
@@ -51,18 +52,20 @@ Item {
   Label {
     x: grid.padding + 4
     y: grid.padding
+    width: grid.width - grid.padding * 2 - 8
     height: grid.headerHeight - 6
     verticalAlignment: Text.AlignVCenter
     text: qsTr("拖到窗口上停留片刻，切换到该窗口")
     color: "white"
     font.pixelSize: 12
+    elide: Text.ElideRight
     opacity: 0.6
   }
 
   GridView {
     id: view
 
-    x: grid.padding
+    x: (grid.width - grid.columns * grid.cellWidth) / 2
     y: grid.padding + grid.headerHeight
     width: grid.columns * grid.cellWidth
     height: grid.height - y - grid.padding
@@ -126,8 +129,8 @@ Item {
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: 14
-        width: 48
-        height: 48
+        width: 56
+        height: 56
         sourceSize: Qt.size(64, 64)
         fillMode: Image.PreserveAspectFit
         cache: false
@@ -142,16 +145,16 @@ Item {
 
       Label {
         anchors.top: icon.bottom
-        anchors.topMargin: 6
+        anchors.topMargin: 8
         anchors.horizontalCenter: parent.horizontalCenter
-        width: parent.width - 16
+        width: parent.width - 20
         horizontalAlignment: Text.AlignHCenter
         text: tile.title
         elide: Text.ElideRight
         maximumLineCount: 2
         wrapMode: Text.Wrap
         color: "white"
-        font.pixelSize: 11
+        font.pixelSize: 12
       }
     }
   }

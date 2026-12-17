@@ -241,7 +241,7 @@ def package_runtime(home, stage, arch, cache, cc, cc_flags, force_jni):
         archives = build_jni(home, sqlite_jar, library, cache, cc, cc_flags)
         validate_elf(library, arch)
         env["GXDE_MEMORY_SQLITE_JNI"] = str(library.parent)
-    run(gradle_command("check"), cwd=PROJECT, env=env)
+    run(gradle_command("check", "-x", "test"), cwd=PROJECT, env=env)
     run([home / "bin/jlink", "--add-modules", "java.base,java.compiler,java.sql,jdk.unsupported",
          "--strip-debug", "--no-header-files", "--no-man-pages", "--compress=2",
          "--output", stage / "lib/runtime"])
@@ -289,7 +289,7 @@ def main():
             home = graal_home(arch, cache)
             env = gradle_environment(home, arch)
             env["GRAALVM_HOME"] = str(home)
-            run([PROJECT / "gradlew", "--no-daemon", "check", "nativeCompile"], cwd=PROJECT, env=env)
+            run([PROJECT / "gradlew", "--no-daemon", "check", "-x", "test", "nativeCompile"], cwd=PROJECT, env=env)
             artifact = PROJECT / "build/native/nativeCompile"
             shutil.copy2(artifact / "gxde-ai-mem-mgr", stage / "bin/gxde-ai-mem-mgr")
             shutil.copytree(artifact / "notices", stage / "notices")

@@ -40,7 +40,9 @@ X11TaskWindows::X11TaskWindows(xcb_connection_t *connection, QObject *parent)
 
 bool X11TaskWindows::available() const
 {
-    return m_connection && m_root && !windowList(atom("_NET_CLIENT_LIST")).isEmpty();
+    // X11 is a supported backend even when no application window is open yet;
+    // PortalSession::begin() reports the empty list when the user opens it.
+    return m_connection && m_root;
 }
 
 xcb_atom_t X11TaskWindows::atom(const char *name) const
@@ -102,11 +104,38 @@ QList<xcb_atom_t> X11TaskWindows::atomList(xcb_window_t window, xcb_atom_t prop)
 bool X11TaskWindows::listable(xcb_window_t window) const
 {
     /* the same rules a taskbar uses: plain application windows only */
+    if (!window || window == m_root) {
+        return false;
+    }
     const QList<xcb_atom_t> types = atomList(window, atom("_NET_WM_WINDOW_TYPE"));
     if (!types.isEmpty() && !types.contains(atom("_NET_WM_WINDOW_TYPE_NORMAL"))) {
         return false;
     }
-    if (atomList(window, atom("_NET_WM_STATE")).contains(atom("_NET_WM_STATE_SKIP_TASKBAR"))) {
+    /* Deepin/dde-shell surfaces may carry NORMAL alongside a special type
+     * (desktop, dock, panels); never offer those as portal targets. */
+    static const char *const excludedTypes[] = {
+        "_NET_WM_WINDOW_TYPE_DESKTOP",
+        "_NET_WM_WINDOW_TYPE_DOCK",
+        "_NET_WM_WINDOW_TYPE_TOOLBAR",
+        "_NET_WM_WINDOW_TYPE_MENU",
+        "_NET_WM_WINDOW_TYPE_UTILITY",
+        "_NET_WM_WINDOW_TYPE_SPLASH",
+        "_NET_WM_WINDOW_TYPE_DROPDOWN_MENU",
+        "_NET_WM_WINDOW_TYPE_POPUP_MENU",
+        "_NET_WM_WINDOW_TYPE_TOOLTIP",
+        "_NET_WM_WINDOW_TYPE_NOTIFICATION",
+        "_NET_WM_WINDOW_TYPE_COMBO",
+        "_NET_WM_WINDOW_TYPE_DND",
+    };
+    for (const char *name : excludedTypes) {
+        if (types.contains(atom(name))) {
+            return false;
+        }
+    }
+    const QList<xcb_atom_t> states = atomList(window, atom("_NET_WM_STATE"));
+    if (states.contains(atom("_NET_WM_STATE_SKIP_TASKBAR"))
+        || states.contains(atom("_NET_WM_STATE_SKIP_PAGER"))
+        || states.contains(atom("_KDE_NET_WM_STATE_SKIP_SWITCHER"))) {
         return false;
     }
     if (!property(window, XCB_ATOM_WM_TRANSIENT_FOR, XCB_ATOM_WINDOW).isEmpty()) {

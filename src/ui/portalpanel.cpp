@@ -435,6 +435,11 @@ void PortalPanel::setBlurAreas(const QVariantList &areas, int radius)
 
 void PortalPanel::updateBlur()
 {
+    // The X11 WM blur mask for the resizing portal panel/overview causes
+    // display glitches; keep X11 crisp and translucent without compositor blur.
+    if (!isWayland()) {
+        return;
+    }
     if (!m_window || !m_window->isVisible() || m_blurAreas.isEmpty()) {
         return;
     }
