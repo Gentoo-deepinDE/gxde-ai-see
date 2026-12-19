@@ -144,10 +144,11 @@ when it is not installed.
 
 ## Desktop entries
 
-- `gxde-ai-see.desktop` — `gxde-ai-see --chat`: the chat window and tray icon.
-  Pin this one to the dock for a persistent AI See launcher.
+- `gxde-ai-see.desktop` — `gxde-ai-see --chat`: the chat window and tray icon,
+  using the character-in-box logo.  Pin this one to the dock for a persistent
+  AI See launcher.
 - `gxde-ai-see-portal.desktop` — `gxde-ai-see --show`: show or hide the portal
-  panel manually.
+  panel manually; uses its own dedicated portal icon.
 - `gxde-ai-see-todo.desktop` — `gxde-ai-see --todo`: floating todo list.
 
 The portal and todo windows intentionally use `Qt::Tool` and skip the taskbar,
