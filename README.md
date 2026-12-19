@@ -127,7 +127,7 @@ This installs:
 - `gxde-ai-see-wayland-input` (bundled Wayland computer-control skill client)
 - the Java memory manager under `lib/gxde-ai-see/memory` and the
   `gxde-ai-mem-mgr` launcher
-- desktop entries and hicolor icons for `gxde-ai-see` and `gxde-ai-see-todo`
+- desktop entries and hicolor icons for `gxde-ai-see`, `gxde-ai-see-portal` and `gxde-ai-see-todo`
 
 Run `ctest --test-dir build --output-on-failure` to exercise the bundled tests.
 Some tests need a working `gxde-ai-core` binary; those skip or fail gracefully
