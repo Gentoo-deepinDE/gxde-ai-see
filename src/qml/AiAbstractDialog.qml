@@ -41,6 +41,11 @@ D.DialogWindow {
     minimumHeight: height
     maximumHeight: height
     modality: Qt.WindowModal
+    // D.DialogWindow makes the window transparent when behind-window blur is
+    // enabled.  The blur path is not available everywhere (for example on
+    // Treeland with portal blur disabled), which left the whole dialog see
+    // through to the window underneath.  Keep an opaque dialog background.
+    enableBehindWindowBlur: false
 
     function open() {
         if (transientParent && !visible) {

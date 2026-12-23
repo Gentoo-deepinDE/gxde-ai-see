@@ -104,7 +104,12 @@ AiAbstractDialog {
         spacing: 16
 
         ColumnLayout {
+            // Nested layouts expand to the full RowLayout width unless the
+            // fill flag is explicitly disabled; pin the settings navigation
+            // column so the content pane keeps the remaining width.
             Layout.preferredWidth: 170
+            Layout.maximumWidth: 170
+            Layout.fillWidth: false
             Layout.fillHeight: true
             spacing: 6
 
